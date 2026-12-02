@@ -89,6 +89,7 @@ enum class Category(val ja: String) {
     TRAVEL("旅行"),
     SOCIAL("交流"),
     WORK("仕事"),
+    SCIENCE("科学"),
     FREE("フリートーク"),
 }
 

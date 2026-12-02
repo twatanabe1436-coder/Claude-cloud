@@ -1,9 +1,11 @@
-"""会話の場面 (29 か所) の背景と前景。
+"""会話の場面 (37 か所) の背景と前景。
 
 場面は 720x400。人物は (230, 96) から 260x260 の大きさで、背景と前景のあいだに置く。
 人物の体の下端 (y=356) が見えないよう、前景 (カウンター・机・ビデオ通話の操作バーなど) は y=332 より上から始める。
 真ん中 (x 280〜440, y 120〜330) は人物が立つので、背景の小物は置かない。
 """
+
+import math
 
 from vector import G, P, circle, ellipse, poly, rect, star4, vgrad
 
@@ -1187,6 +1189,433 @@ def movie():
     return bg, fg
 
 
+# ---- v0.7.0 で足した科学の場面 ----
+
+GLASS = "#E8F4FB"
+GLASS_LINE = "#9FB7C9"
+
+
+def lab_bench(top="#2F3B4C", lip="#46546A", front="#D9DEE5", line="#C2CAD4"):
+    return [
+        P(rect(0, 318, W, 16), top),
+        P(rect(0, 318, W, 3), lip),
+        P(rect(0, 334, W, 66), front),
+        P("M180 334V400M540 334V400", None, line, 3, cap="butt"),
+        [P(rect(x, 352, 36, 6, 3), "#9AA5B1") for x in (72, 252, 432, 612)],
+    ]
+
+
+def flask(x, base, liquid, level=22):
+    """三角フラスコ (底の中心 x、底の y)"""
+    hw = 8 + level * 22 / 44
+    return [
+        P(poly((x - 8, base - 44), (x + 8, base - 44), (x + 30, base), (x - 30, base)), GLASS, alpha=0.7),
+        P(poly((x - hw, base - level), (x + hw, base - level), (x + 30, base), (x - 30, base)), liquid, alpha=0.85),
+        P(f"M{x - 8} {base - 70}V{base - 44}L{x - 30} {base}H{x + 30}L{x + 8} {base - 44}V{base - 70}", None, GLASS_LINE, 2.5),
+        P(f"M{x - 11} {base - 70}H{x + 11}", None, GLASS_LINE, 3),
+    ]
+
+
+def beaker(x, base, w, h, liquid, level):
+    return [
+        P(rect(x, base - h, w, h, 3), GLASS, alpha=0.7),
+        P(rect(x, base - level, w, level, 3), liquid, alpha=0.8),
+        P(f"M{x - 4} {base - h}L{x} {base - h + 4}V{base - 3}Q{x} {base} {x + 3} {base}H{x + w - 3}Q{x + w} {base} {x + w} {base - 3}V{base - h}", None, GLASS_LINE, 2.5),
+        [P(f"M{x + w - 10} {base - h + 10 + i * 10}H{x + w - 3}", None, GLASS_LINE, 1.5) for i in range(3)],
+    ]
+
+
+def periodic_table(x, y, cell=11, gap=1):
+    colors = {0: "#FF9F80", 1: "#FFD166", 17: "#B39DFF"}
+    out = []
+    for r in range(7):
+        for c in range(18):
+            if r == 0 and c not in (0, 17):
+                continue
+            if r in (1, 2) and 2 <= c <= 11:
+                continue
+            color = colors.get(c, "#9DC3E6" if 2 <= c <= 11 else "#9DE0D6")
+            out.append(P(rect(x + c * (cell + gap), y + r * (cell + gap), cell, cell, 1.5), color))
+    return out
+
+
+def titration():
+    bottles = []
+    for i, (c, label) in enumerate((("#8A5A3B", WHITE), ("#E8F4FB", "#FFD166"), ("#8A5A3B", WHITE), ("#E8F4FB", "#9DE0D6"), ("#5B6375", WHITE))):
+        bx = 500 + i * 40
+        bottles += [
+            P(rect(bx, 112, 28, 40, 5), c, GLASS_LINE if c == "#E8F4FB" else None, 2),
+            P(rect(bx + 8, 102, 12, 12, 2), "#2F3B4C"),
+            P(rect(bx + 4, 124, 20, 14, 2), label),
+        ]
+    bg = [
+        wall("#EAF2F4", "#D6E4E8"),
+        [P(f"M0 {y}H{W}", None, "#CBDADF", 2) for y in range(230, 330, 26)],
+        P(rect(26, 44, 236, 112, 6), WHITE, "#C2D2D8", 3),
+        P(rect(38, 52, 212, 8, 3), "#3D6FD9"),
+        periodic_table(38, 66),
+        P(rect(486, 152, 214, 8, 2), "#9B7350"),
+        bottles,
+        P(rect(486, 236, 214, 8, 2), "#9B7350"),
+        beaker(500, 236, 34, 44, "#FFFFFF", 0),
+        beaker(548, 236, 26, 34, "#FFFFFF", 0),
+        P(circle(632, 206, 24), "#2E9C76"),
+        P("M620 206H644M632 194V218", None, WHITE, 5),
+        P(circle(678, 210, 14), "#F2C14E"),
+        P(poly((678, 200), (688, 218), (668, 218)), "#2F3B4C"),
+    ]
+    fg = [
+        lab_bench(),
+        P(rect(106, 304, 104, 14, 4), "#3D4250"),
+        P(rect(124, 96, 7, 210), "#9AA5B1"),
+        P(rect(124, 150, 70, 7, 3), "#5B6375"),
+        P(rect(186, 96, 14, 132, 4), GLASS, GLASS_LINE, 2, alpha=0.85, stroke_alpha=1),
+        P(rect(188, 112, 10, 114, 3), "#F4F7FA"),
+        [P(f"M190 {y}H197", None, GLASS_LINE, 1.5) for y in range(118, 222, 14)],
+        P(rect(180, 228, 26, 8, 3), "#3D6FD9"),
+        P("M193 236V248", None, GLASS_LINE, 3),
+        P(circle(193, 254, 3), "#FF9EC3"),
+        flask(193, 318, "#FF9EC3"),
+        beaker(540, 318, 48, 56, "#DFF0FA", 30),
+        P("M622 318C612 318 608 310 610 296L616 266H640L646 296C648 310 644 318 634 318Z", "#F4F7FA", GLASS_LINE, 2),
+        P("M630 266C632 252 646 246 660 250", None, GLASS_LINE, 3),
+        P(rect(616, 282, 30, 14, 2), "#9DE0D6"),
+    ]
+    return bg, fg
+
+
+def molecule_h2o(x, y, s=1.0):
+    return [
+        P(f"M{x} {y}L{x - 24 * s} {y + 18 * s}M{x} {y}L{x + 24 * s} {y + 18 * s}", None, "#9AA5B1", 5 * s),
+        P(circle(x - 24 * s, y + 18 * s, 10 * s), WHITE, "#C9D2DC", 2),
+        P(circle(x + 24 * s, y + 18 * s, 10 * s), WHITE, "#C9D2DC", 2),
+        P(circle(x, y, 16 * s), "#E4572E"),
+        P(circle(x - 5 * s, y - 5 * s, 4 * s), WHITE, alpha=0.6),
+    ]
+
+
+def mole():
+    bg = [
+        wall("#F6EEE3", "#E9DCC9"),
+        P(rect(0, 30, 236, 300), "#9B7350"),
+        [shelf(10, y, 216, ("#C0392B", "#3D5A99", "#F2C14E", "#2E9C76", "#7B68EE", "#E07A5F", "#5C7A99", "#F4A261", "#3D5A99", "#C77DA8", "#2E9C76")[i % 3:i % 3 + 10]) for i, y in enumerate((100, 180, 260))],
+        P(rect(0, 30, 236, 8), "#7A5A3E"),
+        window(478, 50, 200, 170, ("#BFE3FA", "#EAF6FF"), [
+            P(circle(530, 200, 46), "#7ACB78"),
+            P(circle(590, 186, 38), "#6BBF6B"),
+            P(circle(650, 206, 40), "#7ACB78"),
+        ]),
+        lamp(430, 34, shade="#2E9C76", rim="#24785B"),
+        plant(682, 300, 0.8),
+    ]
+    fg = [
+        counter(surface="#C9A27E", lip="#DDBB99", front="#A87F5A", line="#946D4B"),
+        G(
+            P(rect(80, 284, 150, 40, 3), WHITE, "#D9D2C7", 1.5),
+            P("M155 284V324", None, "#C9C3B8", 2),
+            [P(f"M{x} {y}H{x + 56}", None, "#BFD3E6", 1.5) for x in (90, 164) for y in range(294, 320, 7)],
+            P("M94 300L104 300M110 300L136 300", None, "#3D5A99", 2.5),
+            rot=-3, px=155, py=304,
+        ),
+        P("M218 300L262 286", None, "#F2C14E", 6),
+        P("M262 286L270 284", None, "#2F2F38", 3),
+        molecule_h2o(540, 284),
+        P(rect(600, 268, 44, 50, 6), "#3D4250"),
+        P(rect(606, 274, 32, 12, 2), "#BFE3C9"),
+        [P(rect(606 + c * 11, 292 + r * 8, 8, 5, 1.5), "#9AA5B1") for c in range(3) for r in range(3)],
+    ]
+    return bg, fg
+
+
+def test_tube(x, base, gas=None, liquid=None, h=70):
+    out = [P(f"M{x - 9} {base - h}V{base - 9}A9 9 0 0 0 {x + 9} {base - 9}V{base - h}", GLASS, GLASS_LINE, 2.5, alpha=0.7, stroke_alpha=1)]
+    if gas:
+        out.append(P(f"M{x - 7} {base - h + 16}V{base - 9}A7 7 0 0 0 {x + 7} {base - 9}V{base - h + 16}Z", gas, alpha=0.8))
+    if liquid:
+        out.append(P(f"M{x - 7} {base - 26}V{base - 9}A7 7 0 0 0 {x + 7} {base - 9}V{base - 26}Z", liquid, alpha=0.85))
+    out.append(P(rect(x - 10, base - h - 8, 20, 10, 3), "#8A5A3B"))
+    return out
+
+
+def equilibrium():
+    brown, pale = "#B5562B", "#F4E3C3"
+    bg = [
+        wall("#EEF1F7", "#DCE2EE"),
+        P(rect(28, 44, 240, 162, 6), WHITE, "#9AA5B1", 6),
+        [P(circle(x, 98, 9), brown) for x in (62, 84)],
+        [P(circle(x, 122, 9), brown) for x in (62, 84)],
+        P("M112 104H170M160 96L170 104", None, "#2F3B4C", 3.5),
+        P("M170 118H112M122 126L112 118", None, "#2F3B4C", 3.5),
+        P(circle(196, 110, 9), pale, "#C9B79C", 2),
+        P(circle(214, 110, 9), pale, "#C9B79C", 2),
+        P(circle(232, 110, 9), pale, "#C9B79C", 2),
+        P(circle(250, 110, 9), pale, "#C9B79C", 2),
+        P("M50 160Q90 140 130 160T210 160", None, "#E4572E", 3),
+        P("M50 182H246", None, "#BFD3E6", 2),
+        P(rect(28, 206, 240, 10, 3), "#B8C4D2"),
+        P(rect(60, 204, 30, 6, 2), "#3D6FD9"),
+        P(rect(100, 204, 30, 6, 2), "#E4572E"),
+        P(circle(620, 92, 40), WHITE, "#5B6375", 5),
+        P("M620 92V66M620 92L638 104", None, "#2F3B4C", 4),
+        window(500, 156, 190, 130, ("#BFE3FA", "#EAF6FF"), [skyline(286, 500, 690, "#A8CBE6", seed=2)], frame="#C9D2DC"),
+    ]
+    fg = [
+        counter(surface="#D9C3A5", lip="#E8D6BD", front="#B89C78", line="#A3876A"),
+        P(rect(84, 272, 132, 10, 3), "#9B7350"),
+        P(rect(84, 300, 132, 8, 3), "#9B7350"),
+        P("M90 282V318M210 282V318", None, "#9B7350", 5),
+        test_tube(110, 312, gas=brown),
+        test_tube(150, 312, gas="#D98A5B"),
+        test_tube(190, 312, liquid="#9DE0D6"),
+        P(rect(520, 258, 86, 60, 6), "#DFF0FA", GLASS_LINE, 2.5, alpha=0.8, stroke_alpha=1),
+        [P(rect(x, y, 18, 16, 4), WHITE, "#BFE3FA", 2) for x, y in ((528, 282), (552, 292), (576, 280), (538, 300), (580, 298))],
+        G(test_tube(562, 300, gas="#E9B48F", h=82), rot=8, px=562, py=280),
+        P(rect(626, 290, 56, 28, 3), "#3D5A99"),
+        P(rect(626, 290, 56, 6, 2), "#F4F1EA"),
+    ]
+    return bg, fg
+
+
+def lemon(x, y, s=1.0):
+    return [
+        P(ellipse(x, y, 34 * s, 24 * s), "#F5D547"),
+        P(ellipse(x + 34 * s, y, 6 * s, 5 * s), "#E3BE2E"),
+        P(ellipse(x - 10 * s, y - 8 * s, 12 * s, 5 * s), "#FFF3A8", alpha=0.7),
+    ]
+
+
+def battery():
+    bg = [
+        wall("#E9E4F7", "#D6CEF0"),
+        P(rect(24, 40, 230, 176, 10), "#3B3355"),
+        P(circle(92, 112, 46), "#FFD166"),
+        P(poly((100, 76), (76, 118), (94, 118), (84, 150), (112, 104), (94, 104)), "#3B3355"),
+        P(rect(160, 82, 64, 32, 6), None, "#9DE0D6", 5),
+        P(rect(224, 92, 8, 12, 2), "#9DE0D6"),
+        P(rect(166, 88, 30, 20, 3), "#9DE0D6"),
+        [P(rect(160 + i * 18, 136, 12, 52, 3), c) for i, c in enumerate(("#FF9F80", "#FFD166", "#9DE0D6", "#B39DFF"))],
+        P(rect(470, 52, 220, 190, 10), WHITE, "#C9BEEA", 4),
+        P(circle(580, 146, 14), "#E4572E"),
+        P(ellipse(580, 146, 72, 26), None, "#7B68EE", 3.5),
+        P(ellipse(580, 146, 72, 26, 60), None, "#4ECDC4", 3.5),
+        P(ellipse(580, 146, 72, 26, -60), None, "#F2A541", 3.5),
+        P(circle(652, 146, 6), "#7B68EE"),
+        P(circle(544, 86, 6), "#4ECDC4"),
+        P(circle(544, 208, 6), "#F2A541"),
+    ]
+    wire = "#E4572E"
+    fg = [
+        P(rect(0, 318, W, 82), "#4ECDC4"),
+        P(rect(0, 318, W, 6), "#3BB3AA"),
+        P("M0 336H720", None, "#3BB3AA", 2),
+        lemon(80, 292),
+        lemon(170, 292),
+        P(rect(58, 252, 7, 34, 1.5), "#D9824A"),
+        P(rect(96, 252, 7, 34, 1.5), "#A8B2BD"),
+        P(rect(148, 252, 7, 34, 1.5), "#D9824A"),
+        P(rect(186, 252, 7, 34, 1.5), "#A8B2BD"),
+        P("M100 252C110 232 140 232 151 252", None, wire, 3),
+        P("M61 252C56 224 120 214 236 230", None, "#2F2F38", 3),
+        P("M189 252C196 238 214 236 246 242", None, wire, 3),
+        P(circle(242, 228, 24), "#FF7AA2", alpha=0.3),
+        P("M232 238V224A10 10 0 0 1 252 224V238Z", "#FF7AA2"),
+        P(rect(230, 238, 24, 6, 2), "#C9D2DC"),
+        P(rect(520, 236, 92, 82, 10), "#F2C14E"),
+        P(rect(532, 248, 68, 30, 4), "#2F3B4C"),
+        P("M542 270V256H552V270M560 270V256H570V270M580 270V256H590V270", None, "#9DE0D6", 3),
+        P(circle(566, 298, 12), "#3D4250"),
+        P("M566 298L574 290", None, WHITE, 3),
+        P(rect(640, 276, 54, 42, 5), "#3B3355"),
+        P(circle(667, 297, 10), "#FFD166"),
+    ]
+    return bg, fg
+
+
+def freefall():
+    flags = []
+    for i in range(14):
+        x = i * 54
+        flags.append(P(poly((x, 24 + (i % 2) * 4), (x + 50, 24 + ((i + 1) % 2) * 4), (x + 25, 60)), ("#FF7AA2", "#FFD166", "#4ECDC4", "#B39DFF")[i % 4]))
+    bg = [
+        wall("#FFF6E3", "#F6E3C2"),
+        P("M0 26Q360 40 720 26", None, "#8A6A4A", 2),
+        flags,
+        P(poly((24, 110), (70, 100), (70, 300), (24, 310)), "#5C7A99"),
+        P(rect(70, 100, 140, 200), "#7FA3C4"),
+        P(poly((210, 100), (256, 110), (256, 310), (210, 300)), "#5C7A99"),
+        P(rect(84, 112, 112, 22, 4), WHITE),
+        P(circle(118, 170, 16), "#2F3B4C"),
+        P(circle(166, 176, 9), "#C8E05A"),
+        P("M118 142V150M166 154V162M110 140V146M126 140V146", None, WHITE, 2.5),
+        P("M86 264H194", None, WHITE, 3),
+        P(circle(118, 250, 16), "#2F3B4C", alpha=0.4),
+        P(circle(166, 256, 9), "#C8E05A", alpha=0.4),
+        P(rect(32, 140, 30, 40, 3), WHITE, alpha=0.8),
+        P(rect(218, 150, 30, 30, 3), "#FFD166"),
+        P(circle(580, 140, 46), "#F4A261"),
+        P(ellipse(580, 140, 86, 18, -14), None, "#E9C46A", 7),
+        P(f"M{580 - 46} 140A46 46 0 0 0 {580 + 46} 140", "#F4A261"),
+        P(star4(498, 84, 12), "#FFD166"),
+        P(star4(668, 220, 10), "#FFD166"),
+        plant(676, 306, 0.9),
+    ]
+    fg = [
+        P(rect(0, 318, W, 82), "#3D6FD9"),
+        P(rect(0, 318, W, 10), "#2F5BB8"),
+        [P(f"M{x} 328L{x + 30} 400", None, "#3563C7", 4) for x in range(-20, W, 60)],
+        P(circle(520, 292, 28), "#2F3B4C"),
+        P(circle(512, 282, 4), "#141820"),
+        P(circle(526, 278, 4), "#141820"),
+        P(circle(522, 292, 4), "#141820"),
+        P(circle(582, 304, 14), "#C8E05A"),
+        P("M570 298C578 304 586 304 594 298", None, WHITE, 2.5),
+        P(ellipse(654, 308, 32, 9, -10), WHITE, "#D9D2C7", 1.5),
+        P("M624 314L686 302", None, "#C9B79C", 2.5),
+        [P(f"M{632 + i * 10} {309 - i * 2}L{636 + i * 10} {300 - i * 2}", None, "#E6DDD0", 1.5) for i in range(5)],
+    ]
+    return bg, fg
+
+
+def circuit():
+    bg = [
+        wall("#EAF0F6", "#D3DEEA"),
+        P(rect(26, 46, 230, 180, 8), "#C9A27E"),
+        [P(circle(44 + c * 20, 64 + r * 20, 3), "#A87F5A") for c in range(10) for r in range(8)],
+        P("M70 80C50 100 50 130 70 150C90 170 90 200 70 220", None, "#E4572E", 4),
+        P("M110 80C90 110 130 130 110 160", None, "#2F2F38", 4),
+        P(circle(180, 120, 34), "#F4F7FA", "#5B6375", 3),
+        P(poly((180, 96), (156, 136), (204, 136)), None, "#3D6FD9", 3),
+        P("M162 124H198M180 124V136", None, "#3D6FD9", 2.5),
+        P(rect(470, 50, 220, 120, 8), "#2F3B4C"),
+        P(rect(480, 60, 140, 100, 4), "#1E2B26"),
+        P("M484 110Q502 76 520 110T556 110T592 110T616 104", None, "#7CF0A8", 3),
+        P("M480 110H620", None, "#2E4A3E", 1.5),
+        [P(circle(650, y, 10), "#5B6375") for y in (82, 112, 142)],
+        P(rect(470, 170, 220, 8, 2), "#9B7350"),
+        P(circle(520, 214, 26), "#D9824A"),
+        P(circle(520, 214, 10), "#9B7350"),
+        P(rect(580, 196, 40, 36, 4), "#F2C14E"),
+        P(rect(632, 200, 46, 32, 4), "#5B6375"),
+    ]
+    fg = [
+        lab_bench(top="#A87F5A", lip="#C49A70", front="#D9DEE5"),
+        P(rect(48, 268, 200, 50, 4), "#3E8F5E"),
+        P(rect(48, 268, 200, 6, 3), "#4FA36F"),
+        P(rect(60, 282, 54, 24, 4), "#2F2F38"),
+        P(rect(64, 286, 22, 16, 3), "#F2A541"),
+        P(rect(90, 286, 22, 16, 3), "#F2A541"),
+        P("M114 294H140", None, "#E4572E", 3),
+        P(rect(140, 288, 34, 12, 5), "#E8D3B0"),
+        [P(rect(x, 288, 4, 12), c) for x, c in ((148, "#8A5A3B"), (156, "#2F2F38"), (164, "#E4572E"))],
+        P("M174 294H204", None, "#E4572E", 3),
+        P(circle(214, 262, 26), "#FFE9A8", alpha=0.45),
+        P(circle(214, 264, 14), "#FFF3C4", "#C9B79C", 2),
+        P(rect(206, 276, 16, 14, 3), "#9AA5B1"),
+        P("M214 290V300H60", None, "#2F2F38", 3),
+        P(rect(500, 240, 96, 78, 8), "#F4F7FA", "#9AA5B1", 3),
+        P("M514 290A34 34 0 0 1 582 290", None, "#5B6375", 3),
+        [P(f"M{548 + 30 * math.cos(a)} {290 - 30 * math.sin(a)}L{548 + 24 * math.cos(a)} {290 - 24 * math.sin(a)}", None, "#5B6375", 2) for a in (0.3, 0.8, 1.3, 1.8, 2.3, 2.8)],
+        P("M548 290L566 262", None, "#E4572E", 3),
+        P(circle(548, 290, 5), "#2F3B4C"),
+        P(rect(610, 252, 80, 66, 8), "#F4F7FA", "#9AA5B1", 3),
+        P(rect(620, 262, 60, 24, 3), "#2F3B4C"),
+        P("M630 280V268H638V280M646 280V268H654V280M660 274H672", None, "#7CF0A8", 2.5),
+        P(circle(632, 302, 5), "#E4572E"),
+        P(circle(668, 302, 5), "#2F2F38"),
+    ]
+    return bg, fg
+
+
+def ambulance(x, y):
+    return [
+        P(rect(x, y, 150, 62, 8), WHITE, "#C9D2DC", 2),
+        P(rect(x - 34, y + 20, 40, 42, 8), WHITE, "#C9D2DC", 2),
+        P(rect(x - 28, y + 26, 26, 16, 3), "#9FC7E6"),
+        P(rect(x, y + 36, 150, 8), "#E5484D"),
+        P(rect(x + 62, y + 12, 22, 6), "#E5484D"),
+        P(rect(x + 70, y + 4, 6, 22), "#E5484D"),
+        P(rect(x + 20, y - 8, 30, 8, 3), "#E5484D"),
+        P(rect(x + 50, y - 8, 30, 8, 3), "#3D6FD9"),
+        P(circle(x + 4, y + 62, 13), "#2F2F38"),
+        P(circle(x + 4, y + 62, 5), "#9AA5B1"),
+        P(circle(x + 118, y + 62, 13), "#2F2F38"),
+        P(circle(x + 118, y + 62, 5), "#9AA5B1"),
+    ]
+
+
+def doppler():
+    rings = []
+    for k in range(5):
+        cx, r = 90 + k * 22, 44 + k * 30
+        rings.append(P(circle(cx, 228, r), None, "#F2A541", 3, alpha=0.75 - k * 0.12))
+    bg = [
+        P(rect(0, 0, W, H), vgrad(0, 300, "#8ED0F2", "#DFF3FC")),
+        cloud(200, 60, 1.0), cloud(560, 44, 0.8),
+        skyline(260, 0, 720, "#BCD5E8", seed=9),
+        P(rect(500, 90, 220, 210), "#E8C9A0"),
+        [P(rect(516 + c * 50, 108 + r * 50, 30, 32, 3), "#9FC7E6") for c in range(4) for r in range(3)],
+        P(rect(0, 262, W, 56), "#6B7280"),
+        P("M0 290H720", None, WHITE, 3, alpha=0.8),
+        G(rings, clip=rect(0, 120, 268, 198)),
+        ambulance(70, 200),
+        P(rect(460, 140, 8, 140), "#3D4250"),
+        P(rect(450, 110, 28, 66, 6), "#2F3B4C"),
+        P(circle(464, 124, 7), "#E5484D"),
+        P(circle(464, 143, 7), "#6B5B3A"),
+        P(circle(464, 162, 7), "#3A6B4A"),
+    ]
+    fg = [
+        P(rect(0, 318, W, 82), "#D9D4CC"),
+        P(rect(0, 318, W, 6), "#C2BCB2"),
+        P("M0 360H720", None, "#C9C3B8", 2),
+        [P("M{0} 318V400".format(x), None, "#C9C3B8", 2) for x in range(60, W, 120)],
+        P(rect(20, 268, 210, 50, 6), "#8A6A4A"),
+        P(rect(20, 268, 210, 8, 4), "#A07E5C"),
+        [P(circle(42 + i * 28, 262, 16), "#6BBF6B") for i in range(7)],
+        [P(circle(56 + i * 28, 250, 12), "#7ACB78") for i in range(6)],
+        P(rect(540, 280, 140, 8, 3), "#5B6375"),
+        P(rect(552, 288, 8, 30), "#5B6375"),
+        P(rect(660, 288, 8, 30), "#5B6375"),
+        P(rect(540, 262, 140, 8, 3), "#8A6A4A"),
+    ]
+    return bg, fg
+
+
+def pressure():
+    trees = []
+    for x, s in ((40, 1.0), (96, 1.2), (150, 0.9), (200, 1.1)):
+        trees += [
+            P(poly((x, 300 - 150 * s), (x - 34 * s, 300 - 50 * s), (x + 34 * s, 300 - 50 * s)), "#2E7D4F"),
+            P(poly((x, 300 - 110 * s), (x - 42 * s, 300), (x + 42 * s, 300)), "#3E8F5E"),
+        ]
+    bg = [
+        P(rect(0, 0, W, H), vgrad(0, 300, "#5FB4EC", "#D7EEFB")),
+        P(circle(110, 66, 30), "#FFF2B8", alpha=0.6),
+        P(circle(110, 66, 20), "#FFE08A"),
+        P("M330 300L520 96Q560 80 600 96L760 300Z", "#6C7FA8"),
+        P("M470 150L520 96Q560 80 600 96L650 150L626 140L604 158L580 138L556 160L532 140L508 158Z", WHITE),
+        P("M560 88L600 96L760 300H700Z", "#5B6E96", alpha=0.6),
+        cloud(380, 270, 1.6, a=0.95), cloud(470, 286, 1.3, a=0.95), cloud(640, 280, 1.5, a=0.95),
+        trees,
+        P(rect(0, 296, W, 30), "#7A6A5A"),
+    ]
+    fg = [
+        P(rect(0, 318, W, 82), "#9B7350"),
+        P(rect(0, 318, W, 8), "#B8875F"),
+        [P(f"M0 {y}H720", None, "#87623F", 2) for y in (346, 372)],
+        P("M96 318C88 298 92 270 104 258C130 250 180 250 206 258C218 270 222 298 214 318Z", "#E4572E"),
+        P("M100 262L210 262", None, "#C2410C", 4),
+        P(ellipse(156, 292, 30, 16), "#FFD166"),
+        P(ellipse(150, 290, 10, 6), "#E4572E", alpha=0.6),
+        P(rect(560, 252, 30, 66, 8), "#DFF0FA", GLASS_LINE, 2.5, alpha=0.85, stroke_alpha=1),
+        P(rect(566, 238, 18, 16, 3), "#3D6FD9"),
+        P(rect(560, 276, 30, 16), "#4ECDC4"),
+        P(rect(624, 230, 8, 88), "#5B6375"),
+        P(rect(620, 222, 16, 14, 4), "#2F2F38"),
+    ]
+    return bg, fg
+
+
 # シナリオ id → (場面を作る関数, 相手の人物)
 SCENES = {
     "cafe": (cafe, "jamie"),
@@ -1217,6 +1646,14 @@ SCENES = {
     "fraud": (fraud, "kevin"),
     "noise": (noise, "jake"),
     "movie": (movie, "mia"),
+    "titration": (titration, "priya"),
+    "mole": (mole, "emma"),
+    "equilibrium": (equilibrium, "ravi"),
+    "battery": (battery, "daniel"),
+    "freefall": (freefall, "tommy"),
+    "circuit": (circuit, "chloe"),
+    "doppler": (doppler, "sophie"),
+    "pressure": (pressure, "owen"),
     "free": (free, "alex"),
 }
 

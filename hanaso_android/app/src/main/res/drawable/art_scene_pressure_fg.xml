@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- art/build.py で生成。手で直さない -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="360dp"
+    android:height="200dp"
+    android:viewportWidth="720"
+    android:viewportHeight="400">
+    <path android:pathData="M0 318H720V400H0Z" android:fillColor="#9B7350"/>
+    <path android:pathData="M0 318H720V326H0Z" android:fillColor="#B8875F"/>
+    <path android:pathData="M0 346H720" android:strokeColor="#87623F" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M0 372H720" android:strokeColor="#87623F" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M96 318C88 298 92 270 104 258C130 250 180 250 206 258C218 270 222 298 214 318Z" android:fillColor="#E4572E"/>
+    <path android:pathData="M100 262L210 262" android:strokeColor="#C2410C" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M186 292A30 16 0 1 1 126 292A30 16 0 1 1 186 292Z" android:fillColor="#FFD166"/>
+    <path android:pathData="M160 290A10 6 0 1 1 140 290A10 6 0 1 1 160 290Z" android:fillColor="#E4572E" android:fillAlpha="0.6"/>
+    <path android:pathData="M568 252H582A8 8 0 0 1 590 260V310A8 8 0 0 1 582 318H568A8 8 0 0 1 560 310V260A8 8 0 0 1 568 252Z" android:fillColor="#DFF0FA" android:fillAlpha="0.85" android:strokeColor="#9FB7C9" android:strokeWidth="2.5" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M569 238H581A3 3 0 0 1 584 241V251A3 3 0 0 1 581 254H569A3 3 0 0 1 566 251V241A3 3 0 0 1 569 238Z" android:fillColor="#3D6FD9"/>
+    <path android:pathData="M560 276H590V292H560Z" android:fillColor="#4ECDC4"/>
+    <path android:pathData="M624 230H632V318H624Z" android:fillColor="#5B6375"/>
+    <path android:pathData="M624 222H632A4 4 0 0 1 636 226V232A4 4 0 0 1 632 236H624A4 4 0 0 1 620 232V226A4 4 0 0 1 624 222Z" android:fillColor="#2F2F38"/>
+</vector>

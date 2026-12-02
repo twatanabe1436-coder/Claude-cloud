@@ -36,6 +36,14 @@ internal object ArtResources {
         "fraud" to "kevin",
         "noise" to "jake",
         "movie" to "mia",
+        "titration" to "priya",
+        "mole" to "emma",
+        "equilibrium" to "ravi",
+        "battery" to "daniel",
+        "freefall" to "tommy",
+        "circuit" to "chloe",
+        "doppler" to "sophie",
+        "pressure" to "owen",
         "free" to "alex",
     )
 
@@ -193,6 +201,46 @@ internal object ArtResources {
             Mood.HAPPY -> R.drawable.art_char_mia_happy
             Mood.PUZZLED -> R.drawable.art_char_mia_puzzled
         }
+        "priya" -> when (mood) {
+            Mood.NORMAL -> R.drawable.art_char_priya_normal
+            Mood.HAPPY -> R.drawable.art_char_priya_happy
+            Mood.PUZZLED -> R.drawable.art_char_priya_puzzled
+        }
+        "emma" -> when (mood) {
+            Mood.NORMAL -> R.drawable.art_char_emma_normal
+            Mood.HAPPY -> R.drawable.art_char_emma_happy
+            Mood.PUZZLED -> R.drawable.art_char_emma_puzzled
+        }
+        "ravi" -> when (mood) {
+            Mood.NORMAL -> R.drawable.art_char_ravi_normal
+            Mood.HAPPY -> R.drawable.art_char_ravi_happy
+            Mood.PUZZLED -> R.drawable.art_char_ravi_puzzled
+        }
+        "daniel" -> when (mood) {
+            Mood.NORMAL -> R.drawable.art_char_daniel_normal
+            Mood.HAPPY -> R.drawable.art_char_daniel_happy
+            Mood.PUZZLED -> R.drawable.art_char_daniel_puzzled
+        }
+        "tommy" -> when (mood) {
+            Mood.NORMAL -> R.drawable.art_char_tommy_normal
+            Mood.HAPPY -> R.drawable.art_char_tommy_happy
+            Mood.PUZZLED -> R.drawable.art_char_tommy_puzzled
+        }
+        "chloe" -> when (mood) {
+            Mood.NORMAL -> R.drawable.art_char_chloe_normal
+            Mood.HAPPY -> R.drawable.art_char_chloe_happy
+            Mood.PUZZLED -> R.drawable.art_char_chloe_puzzled
+        }
+        "sophie" -> when (mood) {
+            Mood.NORMAL -> R.drawable.art_char_sophie_normal
+            Mood.HAPPY -> R.drawable.art_char_sophie_happy
+            Mood.PUZZLED -> R.drawable.art_char_sophie_puzzled
+        }
+        "owen" -> when (mood) {
+            Mood.NORMAL -> R.drawable.art_char_owen_normal
+            Mood.HAPPY -> R.drawable.art_char_owen_happy
+            Mood.PUZZLED -> R.drawable.art_char_owen_puzzled
+        }
         else -> null
     }
 
@@ -226,6 +274,14 @@ internal object ArtResources {
         "fraud" -> R.drawable.art_scene_fraud_bg
         "noise" -> R.drawable.art_scene_noise_bg
         "movie" -> R.drawable.art_scene_movie_bg
+        "titration" -> R.drawable.art_scene_titration_bg
+        "mole" -> R.drawable.art_scene_mole_bg
+        "equilibrium" -> R.drawable.art_scene_equilibrium_bg
+        "battery" -> R.drawable.art_scene_battery_bg
+        "freefall" -> R.drawable.art_scene_freefall_bg
+        "circuit" -> R.drawable.art_scene_circuit_bg
+        "doppler" -> R.drawable.art_scene_doppler_bg
+        "pressure" -> R.drawable.art_scene_pressure_bg
         "free" -> R.drawable.art_scene_free_bg
         else -> null
     }
@@ -260,6 +316,14 @@ internal object ArtResources {
         "fraud" -> R.drawable.art_scene_fraud_fg
         "noise" -> R.drawable.art_scene_noise_fg
         "movie" -> R.drawable.art_scene_movie_fg
+        "titration" -> R.drawable.art_scene_titration_fg
+        "mole" -> R.drawable.art_scene_mole_fg
+        "equilibrium" -> R.drawable.art_scene_equilibrium_fg
+        "battery" -> R.drawable.art_scene_battery_fg
+        "freefall" -> R.drawable.art_scene_freefall_fg
+        "circuit" -> R.drawable.art_scene_circuit_fg
+        "doppler" -> R.drawable.art_scene_doppler_fg
+        "pressure" -> R.drawable.art_scene_pressure_fg
         "free" -> R.drawable.art_scene_free_fg
         else -> null
     }

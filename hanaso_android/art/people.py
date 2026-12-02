@@ -1,4 +1,4 @@
-"""会話の相手 (29 人) と、表情 3 種 (normal / happy / puzzled)。
+"""会話の相手 (37 人) と、表情 3 種 (normal / happy / puzzled)。
 
 人物は「頭の中心 (360, 208)、半径 60」の座標で描き、200x200 の画像に縮めて書き出す。
 肩から下は画像の下端 (この座標で y=356) までなので、場面ではカウンターや机で隠す。
@@ -24,6 +24,7 @@ BROW = "#4A3326"
 MOUTH = "#A9403F"
 TONGUE = "#F07C7C"
 GOLD = "#FFC83D"
+WHITE_HI = "#FFFFFF"
 ORANGE = "#F0A93B"
 
 BODY = "M270 360C274 306 308 282 360 282C412 282 446 306 450 360Z"
@@ -72,6 +73,15 @@ PEOPLE = [
     Person("kevin", "dark", "buzz", "#1A1716", "blazer", {"main": "#3D5A99", "lapel": "#30497D", "inner": "#FFFFFF"}, ("headset", "beard")),
     Person("jake", "light", "long", "#C9A063", "hoodie", {"main": "#E4572E", "shade": "#C8461F"}, ("earring",)),
     Person("mia", "tan", "bob", "#3A2418", "jacket", {"main": "#D9A441", "shade": "#BF8C2E", "tee": "#FFFFFF", "tee_shade": "#E6E6E6"}, ("drink", "earrings")),
+    # v0.7.0: 科学の会話
+    Person("priya", "brown", "long", "#1E1A18", "coat", {"main": "#FFFFFF", "inner": "#7C5CBF"}, ("goggles", "earrings")),
+    Person("emma", "fair", "ponytail", "#D9A441", "hoodie", {"main": "#7FB6D5", "shade": "#6A9FC0"}, ()),
+    Person("ravi", "brown", "slick", "#1A1716", "sweater", {"main": "#8E5A9E", "shade": "#774A86"}, ("glasses",)),
+    Person("daniel", "light", "short", "#7A5230", "jacket", {"main": "#7A8B5C", "shade": "#65744B", "tee": "#F3EDE2", "tee_shade": "#DED5C6"}, ("beard",)),
+    Person("tommy", "fair", "messy", "#C9853A", "hoodie", {"main": "#4ECDC4", "shade": "#3BB3AA"}, ()),
+    Person("chloe", "light", "bob", "#2B2321", "coat", {"main": "#FFFFFF", "inner": "#E4572E"}, ("goggles",)),
+    Person("sophie", "fair", "long", "#6B4226", "cardigan", {"main": "#9BC59D", "shade": "#7FAE82", "inner": "#FFF6E8"}, ("headphones", "earrings")),
+    Person("owen", "tan", "short", "#3B2A20", "jacket", {"main": "#E07A3F", "shade": "#C4652E", "tee": "#2F3B4C", "tee_shade": "#26303E", "cap": "#2E6F6A"}, ("cap",)),
 ]
 
 
@@ -307,6 +317,38 @@ def headset():
     ]
 
 
+def goggles():
+    """額に上げた実験用のゴーグル"""
+    band = "#3D4250"
+    return [
+        P("M300 190Q360 170 420 190", None, band, 6),
+        P(rect(318, 166, 40, 24, 10), "#BFE3FA", "#5B6375", 3.5, alpha=0.85, stroke_alpha=1),
+        P(rect(362, 166, 40, 24, 10), "#BFE3FA", "#5B6375", 3.5, alpha=0.85, stroke_alpha=1),
+        P("M326 172L334 172M370 172L378 172", None, WHITE_HI, 3),
+    ]
+
+
+def headphones():
+    dark = "#3D4250"
+    return [
+        P("M298 214C296 118 424 118 422 214", None, dark, 8),
+        P(rect(284, 194, 22, 40, 10), "#E07A5F"),
+        P(rect(414, 194, 22, 40, 10), "#E07A5F"),
+        P(rect(298, 200, 8, 28, 3), dark),
+        P(rect(414, 200, 8, 28, 3), dark),
+    ]
+
+
+def cap(color):
+    """つばのある帽子 (髪の上にかぶる)"""
+    return [
+        P("M298 196C296 146 326 124 360 124C394 124 424 146 422 196Z", color),
+        P("M360 126V194", None, _shade(color, 0.8), 2.5),
+        P(circle(360, 126, 5), _shade(color, 0.8)),
+        P("M292 196C320 186 400 186 428 196C430 206 420 212 404 210C380 206 340 206 316 210C300 212 290 206 292 196Z", _shade(color, 0.78)),
+    ]
+
+
 def beard(color):
     return P("M304 214C306 262 334 290 360 290C386 290 414 262 416 214C410 236 400 248 384 254C376 246 344 246 336 254C320 248 310 236 304 214Z", color)
 
@@ -391,6 +433,12 @@ def character(p, mood):
         nodes += glasses()
     if "headset" in p.acc:
         nodes += headset()
+    if "goggles" in p.acc:
+        nodes += goggles()
+    if "headphones" in p.acc:
+        nodes += headphones()
+    if "cap" in p.acc:
+        nodes += cap(p.c["cap"])
     nodes += props(p)
     if mood == "happy":
         nodes += [P(star4(300, 146, 14), GOLD), P(star4(436, 156, 10), GOLD)]
