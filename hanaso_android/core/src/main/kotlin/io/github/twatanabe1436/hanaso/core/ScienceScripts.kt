@@ -271,7 +271,7 @@ internal val scienceScripts: List<Script> = listOf(
                 answers = listOf(
                     p("It's 15 ohms. 3 divided by 0.2 is 15.", "15 Ω だよ。3 ÷ 0.2 は 15。"),
                     p("Using Ohm's law, it's 15 ohms.", "オームの法則から、15 Ω だよ。"),
-                    p("Fifteen ohms.", "15 Ω。"),
+                    p("Fifteen ohms.", "15 Ω だよ。"),
                 ),
                 tipJa = "Ω は ohm (オウム) と読みます。A divided by B で「A ÷ B」。",
                 reply = p(
